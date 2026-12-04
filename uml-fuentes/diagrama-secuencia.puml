@@ -1,0 +1,43 @@
+@startuml diagrama-secuencia
+' =====================================================================
+' Diagrama de SECUENCIA · CU-04 Preparar comandas de sándwiches
+' Patrón Builder · Cafetería The Bear
+' Exportación (solo SVG): docs/uml/diagrama-secuencia.svg
+' =====================================================================
+title Secuencia · CU-04 Preparar comandas de sándwiches
+skinparam shadowing false
+skinparam sequence {
+  ParticipantBackgroundColor #F6EFE6
+  ParticipantBorderColor #6B4226
+  LifeLineBorderColor #6B4226
+  ArrowColor #2A170D
+}
+
+actor Cocinero
+participant ":CasoUsoComandaCocina" as CU <<Cliente>>
+participant ":ChefDirector" as Chef <<Director>>
+participant ":ConstructorSandwich" as B <<Builder>>
+participant ":Sandwich" as S <<Producto>>
+
+Cocinero -> CU : ejecutar()
+== Válida 1: receta completa (director) ==
+CU -> Chef : prepararResEstiloChicago()
+Chef -> B ** : new ConstructorSandwich("Res estilo Chicago")
+Chef -> B : conPan().conProteina().agregarQueso()…tostado()
+Chef -> B : construir()
+B -> B : validar() → sin problemas
+B -> S ** : new Sandwich(…)
+B --> Chef : sándwich
+Chef --> CU : Res estilo Chicago · $116.00
+== Válida 2: pedido mínimo sin gluten (paso a paso) ==
+CU -> B : conPan(arroz).conProteina(pollo).agregarVegetal().sinGluten()
+CU -> B : construir()
+B --> CU : Pedido de Ana · $113.00
+== Inválidas: rechazo explícito ==
+CU -> B : construir()  (sin pan ni proteína)
+B -> B : validar() → 2 problemas
+B --> CU : <<throw>> SandwichInvalidoException
+CU -> B : agregarSalsa("")
+B --> CU : <<throw>> IllegalArgumentException
+CU --> Cocinero : bitácora: 2 válidas + rechazos
+@enduml

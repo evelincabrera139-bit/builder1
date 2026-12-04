@@ -1,0 +1,181 @@
+{
+ "patrones": {
+  "infografia_patron": {
+   "titulo": "Builder",
+   "es": "Constructor",
+   "definicion": "**Separa la construcción de un objeto complejo de su representación**, de modo que el mismo proceso de construcción pueda crear diferentes representaciones.",
+   "problema": "Un sándwich tiene partes obligatorias (pan y proteína) y muchas opcionales (quesos, vegetales, salsas, tostado, doble proteína). Un constructor con 9 parámetros —`new Sandwich(\"Res\", \"Francés\", true, null, …)`— es ilegible y fácil de equivocar.",
+   "solucion": "`ConstructorSandwich` ofrece un paso por opción (`conPan()`, `agregarQueso()`, `tostado()`…) y valida todo en `construir()`: si falta algo obligatorio lanza `SandwichInvalidoException` con la lista de problemas. `Sandwich` es **inmutable** y solo el Builder puede crearlo. `ChefDirector` conoce las recetas de la casa.",
+   "roles": [
+    [
+     "Producto",
+     "`Sandwich`",
+     "Objeto complejo e inmutable."
+    ],
+    [
+     "Builder",
+     "`ConstructorSandwich`",
+     "Construye paso a paso y valida."
+    ],
+    [
+     "Director",
+     "`ChefDirector`",
+     "Conoce las secuencias de pasos (recetas)."
+    ],
+    [
+     "Cliente",
+     "`CasoUsoComandaCocina`",
+     "Usa el Director o el Builder directamente."
+    ],
+    [
+     "Rechazo explícito",
+     "`SandwichInvalidoException`",
+     "Lista los problemas; no se crea nada."
+    ]
+   ],
+   "ventajas": [
+    "Código cliente legible: cada paso dice lo que hace.",
+    "Validaciones centralizadas en `construir()`.",
+    "Permite productos inmutables.",
+    "El Director reutiliza recetas sin repetir pasos."
+   ],
+   "desventajas": [
+    "Más código: una clase extra por producto.",
+    "Para objetos con 2-3 atributos es innecesario.",
+    "Los errores de configuración aparecen al construir, no al compilar."
+   ],
+   "cuando": "Cuando un objeto tiene muchos parámetros opcionales, requiere validaciones al crearse o se arma en pasos (pedidos, consultas SQL, documentos, configuraciones).",
+   "cu": "CU-04 Preparar comandas de sándwiches",
+   "codigo": "Sandwich ana = new ConstructorSandwich(\"Pedido de Ana\")\n        .conPan(\"Pan de arroz sin gluten\")   // obligatorio\n        .conProteina(\"Pollo a la parrilla\")  // obligatorio\n        .agregarVegetal(\"Aguacate\")          // opcional\n        .sinGluten()                         // opcional\n        .construir();   // valida; si falla lanza SandwichInvalidoException",
+   "analogia": "El chef (Director) dicta la receta; el cocinero (Builder) arma capa por capa y al final entrega el sándwich cerrado.",
+   "foto_principal": "constructor-sandwich-mediterraneo.jpg",
+   "galeria": [
+    [
+     "constructor-sandwich-vegetales.jpg",
+     "ChefDirector: receta vegetariana"
+    ],
+    [
+     "constructor-sandwich-mediterraneo.jpg",
+     "Pan → proteína → queso → vegetales → construir()"
+    ]
+   ],
+   "objetivo": "Armar sándwiches paso a paso con campos obligatorios y opcionales, crear al menos dos configuraciones válidas y rechazar de forma explícita las inválidas.",
+   "problema_lista": [
+    "Constructor con 9 parámetros ilegible y propenso a errores.",
+    "Sin validación: se podría servir un sándwich sin pan.",
+    "Reglas entre campos (sin gluten ↔ pan) dispersas."
+   ],
+   "solucion_lista": [
+    "Un método por paso, encadenable.",
+    "construir() valida obligatorios, límites y reglas.",
+    "Producto inmutable; rechazo con excepción propia."
+   ],
+   "funcionamiento": [
+    [
+     "Crear el Builder",
+     "new ConstructorSandwich(nombre): el nombre es obligatorio."
+    ],
+    [
+     "Pasos obligatorios",
+     "conPan(…) y conProteina(…)."
+    ],
+    [
+     "Pasos opcionales",
+     "doble proteína, quesos (máx. 3), vegetales (máx. 6), salsas, tostado, sin gluten."
+    ],
+    [
+     "Validar al construir",
+     "construir() reúne TODOS los problemas; si hay alguno lanza SandwichInvalidoException."
+    ],
+    [
+     "Entregar el producto",
+     "Si es válido devuelve un Sandwich inmutable con su precio."
+    ]
+   ],
+   "tabla_titulo": "Pasos de construcción · obligatorios y opcionales",
+   "tabla_columnas": [
+    "Paso",
+    "Tipo",
+    "Regla / validación"
+   ],
+   "copias": [
+    [
+     "new ConstructorSandwich(nombre)",
+     "OBLIGATORIO",
+     "Nombre no vacío."
+    ],
+    [
+     "conPan(pan)",
+     "OBLIGATORIO",
+     "Sin pan → \"falta el pan (obligatorio)\"."
+    ],
+    [
+     "conProteina(proteina)",
+     "OBLIGATORIO",
+     "Sin proteína → \"falta la proteína (obligatoria)\"."
+    ],
+    [
+     "agregarQueso / agregarVegetal",
+     "OPCIONAL",
+     "Máx. 3 quesos y 6 vegetales; vacío → IllegalArgumentException."
+    ],
+    [
+     "agregarSalsa · conDobleProteina · tostado",
+     "OPCIONAL",
+     "Sin límite; la salsa no puede estar vacía."
+    ],
+    [
+     "sinGluten()",
+     "OPCIONAL",
+     "Exige pan sin gluten (arroz o lechuga)."
+    ]
+   ],
+   "cuando_lista": [
+    "Cuando un objeto tiene muchos campos opcionales.",
+    "Cuando hay campos obligatorios o reglas entre campos que validar.",
+    "Cuando quieres recetas reutilizables (Director) y objetos inmutables."
+   ],
+   "consola_titulo": "RESULTADO (CONSOLA) · dos configuraciones válidas y rechazos",
+   "consola": [
+    "Válida 1 (director) → Res estilo Chicago: Pan francés · Res rostizada · Provolone · tostado — $116.00 MXN",
+    "Válida 2 (paso a paso) → Pedido de Ana: Pan de arroz sin gluten · Pollo · Aguacate · SIN GLUTEN — $113.00 MXN",
+    "Inválida A → Sándwich \"Comanda incompleta\" rechazado: falta el pan (obligatorio); falta la proteína (obligatoria)",
+    "Inválida B → Sándwich \"Mesa 4\" rechazado: lleva 4 quesos y el máximo es 3; se pidió sin gluten pero el pan \"Ciabatta\" tiene gluten",
+    "Paso rechazado → La salsa no puede estar vacía"
+   ],
+   "aplicaciones": [
+    [
+     "Cafetería",
+     "comandas, pedidos personalizados y recetas de la casa."
+    ],
+    [
+     "Java",
+     "StringBuilder, HttpRequest.newBuilder(), Locale.Builder."
+    ],
+    [
+     "Bases de datos",
+     "constructores de consultas SQL paso a paso."
+    ],
+    [
+     "Configuración",
+     "clientes HTTP, conexiones y documentos con muchas opciones."
+    ]
+   ],
+   "resumen": "Pasos con nombre + validación en construir() + producto inmutable = objetos complejos legibles y nunca a medio armar."
+  }
+ },
+ "creditos": {
+  "constructor-sandwich-mediterraneo.jpg": {
+   "descripcion": "Sándwich mediterráneo armado por capas",
+   "autor": "Autor no indicado en la fuente",
+   "licencia": "CC0 1.0",
+   "fuente": "https://commons.wikimedia.org/wiki/File:The_Mediterranean_sandwich_-_Dyke_Road_Park_Cafe_2025-05-09.jpg"
+  },
+  "constructor-sandwich-vegetales.jpg": {
+   "descripcion": "Sándwich de halloumi y vegetales asados",
+   "autor": "Andy Li",
+   "licencia": "CC0",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Halloumi_%26_Roasted_Vegetables_sandwich_-_Sunbirds_2023-09-14.jpg"
+  }
+ }
+}

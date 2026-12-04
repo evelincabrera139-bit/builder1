@@ -1,0 +1,79 @@
+@startuml diagrama-clases
+' =====================================================================
+' Diagrama de CLASES · Patrón Builder · CU-04 Preparar comandas de sándwiches
+' Cafetería The Bear
+' Exportación (solo SVG): docs/uml/diagrama-clases.svg
+' =====================================================================
+title Builder · Comandas de sándwiches (roles del patrón)
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #F6EFE6
+  BorderColor #6B4226
+  HeaderBackgroundColor #6B4226
+}
+
+class CasoUsoComandaCocina <<Cliente>> {
+  + ejecutar() : List<String>
+}
+
+class ChefDirector <<Director>> {
+  + prepararResEstiloChicago() : Sandwich
+  + prepararVegetariano() : Sandwich
+  + prepararDesayuno() : Sandwich
+}
+
+class ConstructorSandwich <<Builder>> {
+  + {static} MAXIMO_QUESOS : int = 3
+  + {static} MAXIMO_VEGETALES : int = 6
+  - nombre : String {final}
+  - pan : String
+  - proteina : String
+  - dobleProteina : boolean
+  - quesos : List<String>
+  - vegetales : List<String>
+  - salsas : List<String>
+  - tostado : boolean
+  - sinGluten : boolean
+  --
+  + ConstructorSandwich(nombre)
+  + conPan(pan) : ConstructorSandwich  <<obligatorio>>
+  + conProteina(proteina) : ConstructorSandwich  <<obligatorio>>
+  + conDobleProteina() : ConstructorSandwich
+  + agregarQueso(queso) : ConstructorSandwich
+  + agregarVegetal(vegetal) : ConstructorSandwich
+  + agregarSalsa(salsa) : ConstructorSandwich
+  + tostado() : ConstructorSandwich
+  + sinGluten() : ConstructorSandwich
+  + validar() : List<String>
+  + construir() : Sandwich
+}
+
+class Sandwich <<Producto inmutable>> {
+  - nombre, pan, proteina : String {final}
+  - quesos, vegetales, salsas : List<String> {final}
+  - dobleProteina, tostado, sinGluten : boolean {final}
+  ~ Sandwich(…)  <<solo el Builder>>
+  + calcularPrecio() : BigDecimal
+  + obtener…() / estaTostado() / esSinGluten()
+}
+
+class SandwichInvalidoException <<Rechazo explícito>> {
+  + SandwichInvalidoException(nombre, problemas)
+  + obtenerProblemas() : List<String>
+}
+IllegalStateException <|-- SandwichInvalidoException
+
+CasoUsoComandaCocina ..> ChefDirector : usa recetas de la casa
+CasoUsoComandaCocina ..> ConstructorSandwich : arma pedidos paso a paso
+ChefDirector ..> ConstructorSandwich : dirige los pasos
+ConstructorSandwich ..> Sandwich : «crea» si es válido
+ConstructorSandwich ..> SandwichInvalidoException : «lanza» si es inválido
+
+note right of ConstructorSandwich
+  Obligatorios: nombre, pan, proteína.
+  Opcionales: doble proteína, quesos (máx. 3),
+  vegetales (máx. 6), salsas, tostado, sin gluten.
+  construir() valida TODO antes de crear.
+end note
+@enduml

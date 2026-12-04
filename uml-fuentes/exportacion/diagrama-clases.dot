@@ -1,0 +1,24 @@
+// Exportación con Graphviz del diagrama de clases (equivalente a uml-fuentes/diagrama-clases.puml).
+// Renderizar con:  dot -Tsvg diagrama-clases.dot -o ../../docs/uml/diagrama-clases.svg   (o ./scripts/generar-diagramas.sh)
+digraph "diagrama-clases" {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=12, labelloc=t, label=<<b>Builder · Comandas de sándwiches (roles del patrón)</b>>, bgcolor="white", pad=0.3, nodesep=0.45, ranksep=0.7];
+  node  [shape=plain, fontname="Helvetica", fontsize=10];
+  edge  [fontname="Helvetica", fontsize=9, color="#4a3426"];
+  CU [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#f3eaf7"><tr><td bgcolor="#6b4226"><font color="white"><font point-size="8">«Cliente»</font><br/><b>CasoUsoComandaCocina</b></font></td></tr><tr><td align="left" balign="left">+ ejecutar() : List&lt;String&gt;</td></tr></table>>];
+  Chef [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#fdf3d8"><tr><td bgcolor="#6b4226"><font color="white"><font point-size="8">«Director»</font><br/><b>ChefDirector</b></font></td></tr><tr><td align="left" balign="left">+ prepararResEstiloChicago() : Sandwich<br/>+ prepararVegetariano() : Sandwich<br/>+ prepararDesayuno() : Sandwich</td></tr></table>>];
+  B [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#eaf0f7"><tr><td bgcolor="#6b4226"><font color="white"><font point-size="8">«Builder»</font><br/><b>ConstructorSandwich</b></font></td></tr><tr><td align="left" balign="left">+ MAXIMO_QUESOS : int = 3 {static}<br/>+ MAXIMO_VEGETALES : int = 6 {static}<br/>- nombre : String {final}<br/>- pan, proteina : String<br/>- quesos, vegetales, salsas : List&lt;String&gt;<br/>- dobleProteina, tostado, sinGluten : boolean</td></tr><tr><td align="left" balign="left">+ conPan(pan) : ConstructorSandwich  <b>«obligatorio»</b><br/>+ conProteina(proteina) : ConstructorSandwich  <b>«obligatorio»</b><br/>+ conDobleProteina() : ConstructorSandwich<br/>+ agregarQueso(queso) : ConstructorSandwich<br/>+ agregarVegetal(vegetal) : ConstructorSandwich<br/>+ agregarSalsa(salsa) : ConstructorSandwich<br/>+ tostado() : ConstructorSandwich<br/>+ sinGluten() : ConstructorSandwich<br/>+ validar() : List&lt;String&gt;<br/>+ construir() : Sandwich</td></tr></table>>];
+  S [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#eef4ea"><tr><td bgcolor="#6b4226"><font color="white"><font point-size="8">«Producto inmutable»</font><br/><b>Sandwich</b> {final}</font></td></tr><tr><td align="left" balign="left">- nombre, pan, proteina : String {final}<br/>- quesos, vegetales, salsas : List&lt;String&gt; {final}<br/>- dobleProteina, tostado, sinGluten : boolean {final}</td></tr><tr><td align="left" balign="left">~ Sandwich(…)  «solo el Builder»<br/>+ calcularPrecio() : BigDecimal<br/>+ obtener…() / estaTostado() / esSinGluten()</td></tr></table>>];
+  E [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#f7e9e6"><tr><td bgcolor="#6b4226"><font color="white"><font point-size="8">«Rechazo explícito»</font><br/><b>SandwichInvalidoException</b></font></td></tr><tr><td align="left" balign="left">+ obtenerProblemas() : List&lt;String&gt;</td></tr></table>>];
+  ISE [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#f6efe6"><tr><td bgcolor="#9a7b62"><font color="white"><i>IllegalStateException</i></font></td></tr></table>>];
+  Nota [shape=note, style=filled, fillcolor="#fffbe6", color="#9a7b62", fontsize=9, label="Obligatorios: nombre, pan, proteína.\nOpcionales: doble proteína, quesos (máx. 3),\nvegetales (máx. 6), salsas, tostado, sin gluten.\nconstruir() valida TODO antes de crear:\nsi hay problemas lanza la excepción\ny no se crea ningún Sandwich."];
+  CU -> Chef [arrowhead=vee, style=dashed, label="recetas de la casa"];
+  CU -> B [arrowhead=vee, style=dashed, label="arma pedidos\npaso a paso"];
+  Chef -> B [arrowhead=vee, style=dashed, label="dirige los pasos"];
+  B -> S [arrowhead=vee, style=dashed, label="«crea» si es válido"];
+  B -> E [arrowhead=vee, style=dashed, color="#a3402a", fontcolor="#a3402a", label="«lanza» si es inválido"];
+  ISE -> E [dir=back, arrowtail=empty];
+  B -> Nota [style=dotted, arrowhead=none];
+  { rank=same; CU; }
+  { rank=same; Chef; B; Nota; }
+  { rank=same; S; E; }
+}
